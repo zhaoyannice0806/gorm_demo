@@ -48,5 +48,4 @@ func Test() {
 	}
 
 	db.Debug().Create(&users)
-
 }
