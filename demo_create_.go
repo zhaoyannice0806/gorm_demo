@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"time"
 
-	"gorm.io/driver/mysql"
 	"gorm.io/gorm"
 )
 
@@ -21,17 +20,25 @@ type User struct {
 	UpdatedAt time.Time // Automatically managed by GORM for update time
 }
 
-func TestCreateDemo() {
-	dsn := "root:123456@tcp(localhost:3306)/gorm_demo?charset=utf8mb4&parseTime=True&loc=Local"
-	db, err := gorm.Open(mysql.Open(dsn), &gorm.Config{})
-	if err != nil {
-		fmt.Println("连接失败")
-		panic(err)
-	} else {
-		fmt.Println("连接成功")
-	}
+type CreditCard struct {
+	gorm.Model
+	Number string
+	UserID uint
+}
+
+type User_CreditCard struct {
+	gorm.Model
+	Name        string
+	CreditCards CreditCard `gorm:"foreignKey:UserID"`
+}
+
+func TestCreateDemo(db *gorm.DB) {
 
 	db.AutoMigrate(&User{})
+
+	db.AutoMigrate(&CreditCard{})
+
+	db.AutoMigrate(&User_CreditCard{})
 
 	user := &User{Name: "张三", Age: 18, Email: nil}
 	db.Create(&user)
@@ -79,8 +86,32 @@ func TestCreateDemo() {
 	}
 	db.Debug().CreateInBatches(users3, 3)
 
-	// geng
+	// 根据map创建
+	// 注意当使用map来创建时，钩子方法不会执行，关联不会被保存且不会回写主键。
+	db.Debug().Model(&User{}).Create(map[string]interface{}{
+		"Name": "Jinzhu", "Age": 18, "Birthday": now(),
+	})
 
+	db.Debug().Model(&User{}).Create([]map[string]interface{}{
+		{"Name": "Jinzhu2", "Age": 20, "Birthday": now()},
+		{"Name": "Jinzhu3", "Age": 22, "Birthday": now()},
+	})
+
+	// 关联创建
+	db.Debug().Create(&User_CreditCard{
+		Name: "John",
+		CreditCards: CreditCard{
+			Number: "1234567890",
+		},
+	})
+
+	// 跳过关联创建
+	db.Debug().Omit("CreditCards").Create(&User_CreditCard{
+		Name: "John2",
+		CreditCards: CreditCard{
+			Number: "1234567890",
+		},
+	})
 }
 
 // BeforeCreate 是 User 模型的钩子函数，在创建用户记录之前执行验证逻辑
