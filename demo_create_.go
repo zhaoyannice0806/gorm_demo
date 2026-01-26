@@ -9,15 +9,15 @@ import (
 )
 
 type User struct {
-	ID       uint       // Standard field for the primary key
-	Name     string     // A regular string field
-	Email    *string    // A pointer to a string, allowing for null values
-	Age      uint8      // An unsigned 8-bit integer
-	Birthday *time.Time // A pointer to time.Time, can be null
+	ID       uint       `gorm:"primaryKey;autoIncrement" json:"id"`          // Primary key with auto-increment
+	Name     string     `gorm:"size:100;not null" json:"name"`               // User name, max 100 chars, required
+	Email    *string    `gorm:"size:255;unique" json:"email"`                // Optional email, max 255 chars, unique
+	Age      uint8      `gorm:"not null" json:"age"`                         // User age, required, 0-255
+	Birthday *time.Time `json:"birthday,omitempty"`                          // Optional birthday, omitted if null in JSON
 	// MemberNumber sql.NullString // Uses sql.NullString to handle nullable strings
 	// ActivatedAt  sql.NullTime   // Uses sql.NullTime for nullable time fields
-	CreatedAt time.Time // Automatically managed by GORM for creation time
-	UpdatedAt time.Time // Automatically managed by GORM for update time
+	CreatedAt time.Time `gorm:"autoCreateTime" json:"created_at"`            // Auto-managed creation time
+	UpdatedAt time.Time `gorm:"autoUpdateTime" json:"updated_at"`            // Auto-managed update time
 }
 
 type CreditCard struct {
