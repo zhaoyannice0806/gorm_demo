@@ -9,15 +9,15 @@ import (
 )
 
 type User struct {
-	ID       uint       `gorm:"primaryKey;autoIncrement" json:"id"`          // Primary key with auto-increment
-	Name     string     `gorm:"size:100;not null" json:"name"`               // User name, max 100 chars, required
-	Email    *string    `gorm:"size:255;unique" json:"email"`                // Optional email, max 255 chars, unique
-	Age      uint8      `gorm:"not null" json:"age"`                         // User age, required, 0-255
-	Birthday *time.Time `json:"birthday,omitempty"`                          // Optional birthday, omitted if null in JSON
+	ID       uint       `gorm:"primaryKey;autoIncrement" json:"id"` // Primary key with auto-increment
+	Name     string     `gorm:"size:100;not null" json:"name"`      // User name, max 100 chars, required
+	Email    *string    `gorm:"size:255;unique" json:"email"`       // Optional email, max 255 chars, unique
+	Age      uint8      `gorm:"not null" json:"age"`                // User age, required, 0-255
+	Birthday *time.Time `json:"birthday,omitempty"`                 // Optional birthday, omitted if null in JSON
 	// MemberNumber sql.NullString // Uses sql.NullString to handle nullable strings
 	// ActivatedAt  sql.NullTime   // Uses sql.NullTime for nullable time fields
-	CreatedAt time.Time `gorm:"autoCreateTime" json:"created_at"`            // Auto-managed creation time
-	UpdatedAt time.Time `gorm:"autoUpdateTime" json:"updated_at"`            // Auto-managed update time
+	CreatedAt time.Time `gorm:"autoCreateTime" json:"created_at"` // Auto-managed creation time
+	UpdatedAt time.Time `gorm:"autoUpdateTime" json:"updated_at"` // Auto-managed update time
 }
 
 type CreditCard struct {
@@ -26,7 +26,7 @@ type CreditCard struct {
 	UserID uint
 }
 
-type User_CreditCard struct {
+type UserCreditCard struct {
 	gorm.Model
 	Name        string
 	CreditCards CreditCard `gorm:"foreignKey:UserID"`
@@ -38,7 +38,7 @@ func TestCreateDemo(db *gorm.DB) {
 
 	db.AutoMigrate(&CreditCard{})
 
-	db.AutoMigrate(&User_CreditCard{})
+	db.AutoMigrate(&UserCreditCard{})
 
 	user := &User{Name: "张三", Age: 18, Email: nil}
 	db.Create(&user)
@@ -98,7 +98,7 @@ func TestCreateDemo(db *gorm.DB) {
 	})
 
 	// 关联创建
-	db.Debug().Create(&User_CreditCard{
+	db.Debug().Create(&UserCreditCard{
 		Name: "John",
 		CreditCards: CreditCard{
 			Number: "1234567890",
@@ -106,7 +106,7 @@ func TestCreateDemo(db *gorm.DB) {
 	})
 
 	// 跳过关联创建
-	db.Debug().Omit("CreditCards").Create(&User_CreditCard{
+	db.Debug().Omit("CreditCards").Create(&UserCreditCard{
 		Name: "John2",
 		CreditCards: CreditCard{
 			Number: "1234567890",
